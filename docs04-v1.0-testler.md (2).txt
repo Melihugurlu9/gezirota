@@ -1,0 +1,53 @@
+# 4. v1.0 Test Raporu ve Kalite Metrikleri — GeziRota
+
+## 4.1 v1.0 Test Koşumu Özeti (`npm.cmd test`)
+`npm.cmd test` komutu üç aşamada çalıştırılmıştır:
+
+| Test Katmanı | Toplam Test | Başarılı | Başarısız | Süre |
+| :--- | :---: | :---: | :---: | :---: |
+| **Shared Birim Testleri** (`@gezirota/shared`) | 37 | 37 | 0 | ~138,9 ms |
+| **Server Birim Testleri** (`@gezirota/server` unit) | 2 | 2 | 0 | ~119,2 ms |
+| **Server Entegrasyon Testleri** (`@gezirota/server` integration) | 18 | 11 | 7 | ~12.162,4 ms |
+| **Genel Toplam** | **57** | **50** | **7** | — |
+
+## 4.2 Kapsam Metrikleri (`npm.cmd run test:coverage`)
+Kapsam raporuna göre genel ve kritik modül metrikleri şu şekildedir:
+* **Genel Toplam Kapsam (Tüm Dosyalar):** Satır `%60,28`, Dal `%71,60`, Fonksiyon `%61,05`.
+* **Yüksek Kapsamlı Ortak ve Sunucu Modülleri:**
+  * `businessRules.js`, `messages.js`, `notificationTypes.js`, `app.js`, `errors.js`, `venuesEkA.js`: Satır `%100,00`, Dal `%100,00`, Fonksiyon `%100,00`.
+  * `budgetCalculator.js`, `permissions.js`, `trackingAndSocial.js`, `validation.js`: Satır `%100,00`.
+  * `authRoutes.js` (`%97,92` satır), `venueRoutes.js` (`%95,16` satır), `authService.js` (`%92,96` satır), `notificationService.js` (`%96,83` satır), `transportService.js` (`%92,23` satır), `venueService.js` (`%91,89` satır).
+* **Düşük Kapsamlı / İyileştirme Gerektiren Modüller:**
+  * `trackingService.js` (`%6,67` satır), `summaryReviewService.js` (`%12,08` satır), `groupService.js` (`%17,68` satır), `socketServer.js` (`%21,43` satır), `tripService.js` (`%26,35` satır).
+
+## 4.3 v1.0'da Tespit Edilen Başarısız Entegrasyon Testleri (Hata Kayıtları)
+Entegrasyon test koşumunda 7 senaryo hata vermiştir:
+1. **`m3_m5.test.js` (FR-12–FR-15):** `seasonFail.body.error.includes('01.05–31.10')` doğrulaması başarısız olmuştur (dönen hata mesajı biçimi/metni beklentiyle uyuşmamaktadır).
+2. **`m3_m5.test.js` (FR-17–FR-23, FR-30, RR-05, RR-11, RR-16):** `TypeError: Cannot read properties of undefined (reading 'length')` hatası alınmıştır.
+3. **`m6_m7_m8.test.js` (M6 FR-31–FR-35, M7 & Harita, M8 FR-46–FR-49):** `createPlannedIstanbulTrip` yardımcısında gezi oluşturma isteği `201` yerine `400` döndürmüştür.
+4. **`phase5_security_quality.test.js` (NFR-05 & NFR-19, SC-06):** `createPlannedTrip` yardımcısında gezi oluşturma isteği `201` yerine `400` döndürmüştür.
+
+*(Not: ORS matris testlerinde harici/simüle ORS erişim zaman aşımı ve tür yanıt vermeme logları görülmüş, ancak M2/M4 test paketi başarıyla geçmiştir.)*
+
+## 4.4 v1.0 Kalite Değerlendirmesi
+Birim testlerin tamamı (%100 başarı) ve M1/M2/M4 entegrasyon testleri ile NFR-06 güvenlik testi geçerken; gezi oluşturma/doğrulama ve M3/M6–M8 entegrasyon akışlarındaki 7 başarısız test **v1.1** aşamasında giderilecek hata kayıtları olarak işaretlenmiştir.## 4.5 Performans Ölçüm Sonuçları (`npm.cmd run perf:test` — NFR-01 – NFR-03)
+`gezirota_test` veritabanı üzerinde yapılan `perf/run-perf-benchmark.js` koşumunda tüm senaryolar tanımlı süre sınırları içinde tamamlanmıştır:
+
+| Senaryo | Adet | Min (ms) | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) | Limit (ms) | Durum |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **FR-07 Mekan Listeleme (20 eş zamanlı)** | 100 | 11,1 | 15,8 | 98,6 | 164,9 | 201,6 | 2000 | `true` |
+| **FR-15 Otomatik Rota (20 eş zamanlı)** | 40 | 71,0 | 97,6 | 103,5 | 108,5 | 108,5 | 3000 | `true` |
+| **FR-17 Plan Düzenleme (1 kullanıcı, 35x)** | 35 | 9,9 | 11,3 | 13,8 | 15,5 | 15,5 | 2000 | `true` |
+| **FR-33 Yeniden Planlama (1 kullanıcı, 35x)** | 35 | 8,6 | 9,6 | 11,2 | 11,9 | 11,9 | 2000 | `true` |
+
+* **Teknik Not:** Koşum sırasında `pg` sürücüsünden `client.query()` çağrısına ilişkin `DeprecationWarning` (`pg@9.0` uyumluluk notu) loglanmıştır; v1.1 iyileştirmeleri kapsamında not alınmıştır.## 4.5 Performans Ölçüm Sonuçları (`npm.cmd run perf:test` — NFR-01 – NFR-03)
+`gezirota_test` veritabanı üzerinde yapılan `perf/run-perf-benchmark.js` koşumunda tüm senaryolar tanımlı süre sınırları içinde tamamlanmıştır:
+
+| Senaryo | Adet | Min (ms) | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) | Limit (ms) | Durum |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **FR-07 Mekan Listeleme (20 eş zamanlı)** | 100 | 11,1 | 15,8 | 98,6 | 164,9 | 201,6 | 2000 | `true` |
+| **FR-15 Otomatik Rota (20 eş zamanlı)** | 40 | 71,0 | 97,6 | 103,5 | 108,5 | 108,5 | 3000 | `true` |
+| **FR-17 Plan Düzenleme (1 kullanıcı, 35x)** | 35 | 9,9 | 11,3 | 13,8 | 15,5 | 15,5 | 2000 | `true` |
+| **FR-33 Yeniden Planlama (1 kullanıcı, 35x)** | 35 | 8,6 | 9,6 | 11,2 | 11,9 | 11,9 | 2000 | `true` |
+
+* **Teknik Not:** Koşum sırasında `pg` sürücüsünden `client.query()` çağrısına ilişkin `DeprecationWarning` (`pg@9.0` uyumluluk notu) loglanmıştır; v1.1 iyileştirmeleri kapsamında not alınmıştır.

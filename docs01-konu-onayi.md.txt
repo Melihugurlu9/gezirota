@@ -1,0 +1,24 @@
+# 1. Konu Onayı ve Proje Kapsam Özeti — GeziRota
+
+## 1.1 Proje Kimliği
+* **Proje Adı:** GeziRota — Akıllı Gezi ve Rota Planlama Sistemi
+* **Depo Adresi:** https://github.com/Melihugurlu9/gezirota
+* **Teknoloji Yığını:** React (Vite), Node.js / Express, PostgreSQL, Socket.io, OpenRouteService API
+* **Sürüm:** v1.0 → v1.1 (Kalite Güvence ve Test Yaşam Döngüsü Kapsamında)
+
+## 1.2 Amaç ve Problem Tanımı
+Kullanıcıların ziyaret etmek istedikleri şehir veya bölgelerdeki turistik, kültürel, gastronomi ve deneyim mekanlarını kategori, bütçe ve puana göre filtreleyebilmesi; seçilen mekanlar üzerinden otomatik veya kullanıcı tercihli gezi listeleri oluşturabilmesi, ulaşım/rota hesaplaması yapabilmesi ve gezi planlarını onaylayarak yönetebilmesi hedeflenmektedir.
+
+## 1.3 Kapsam ve Temel Modüller (M1–M8)
+1. **Kimlik Doğrulama ve Oturum Yönetimi:** Kullanıcı girişi (`/api/auth/login`), oturum doğrulama (`/api/auth/me`) ve rol/yetki kontrolü.
+2. **Mekan Kataloğu ve Filtreleme:** Mekan arama, kategori bazlı filtreleme (Müze, Tarihi yer, Doğa, Plaj ve koy, Yeme-içme, Alışveriş, Deneyim), ücret ve puan sıralaması.
+3. **Gezi Oluşturma ve Liste Yönetimi:** Kullanıcıya özel gezi planları oluşturma, geziye mekan ekleme/çıkarma.
+4. **Akıllı Öneri Motoru (`/suggest`):** Kullanıcının gezi bağlamına göre uygun mekan önerileri sunma.
+5. **Rota ve Ulaşım Hesaplama (`/route`):** Seçilen mekanlar arasında mesafe/süre ve ulaşım verisi hesaplama (ORS API entegrasyonu).
+6. **Gezi Onay ve Durum Akışı (`/approve`):** Oluşturulan gezi planının doğrulanarak onaylanması.
+7. **Gerçek Zamanlı Bildirim / Senkronizasyon:** Socket.io üzerinden anlık durum güncellemeleri.
+8. **Veritabanı ve Tohumlama (Seed):** PostgreSQL üzerinde ilişkisel şema, geçişler (migrations) ve başlangıç veri seti (75 mekan, 5 örnek gezi, 4 kullanıcı).
+
+## 1.4 Onay Durumu
+* **Durum:** Onaylandı
+* **Kapsam Kararı:** Sistemin uçtan uca fonksiyonel gereksinimleri SRS belgesinde detaylandırılacak, test planı (STP) ile birim, entegrasyon, performans ve kullanıcı kabul testleri (UAT) yürütülecektir.

@@ -1,0 +1,20 @@
+# 5. Çapraz Grup Kullanıcı Kabul Testi (UAT) Raporu — GeziRota
+
+## 5.1 UAT Amacı ve Kapsamı
+Çapraz grup UAT sürecinde, proje geliştirme ekibi dışındaki test kullanıcıları / çapraz inceleme grubu tarafından GeziRota'nın temel kullanıcı akışları uçtan uca test edilmiştir:
+* Hesap oturumu ve erişim kontrolü
+* Mekan arama, filtreleme ve gezi listesine ekleme
+* Gezi planlama, öneri/rota/onay akışı ve arayüz geri bildirimleri
+* Geçici canlı test ortamı (`trycloudflare.com`) üzerinden erişilebilirlik ve kullanılabilirlik
+
+## 5.2 UAT Test Senaryoları ve Gözlemler
+
+| UAT ID | Senaryo | Gözlem / Geri Bildirim | Durum |
+| :--- | :--- | :--- | :--- |
+| **UAT-01** | Canlı tünel bağlantısından siteye erişim | Vite `allowedHosts` ayarı sonrası tünel üzerinden sayfa yüklendi; ilk açılışta oturum açılmadan çağrılan arka plan isteklerinde `401` ve boş/eksik gezi parametrelerinde `400` yanıtları görüldü. | İyileştirme Gerekli |
+| **UAT-02** | Mekan kataloğu görüntüleme ve filtreleme | 75 mekanlık katalog, kategori butonları ve puan/ücret alanları yüklendi; ulaşım verisi henüz hazır olmayan kartlarda *"Ulaşım verisi bekleniyor"* durumu görüldü. | Kabul Edildi (Notlu) |
+| **UAT-03** | Gezi oluşturma ve rota/öneri/onay akışı | Entegrasyon ve akış testlerinde gezi oluşturma/mevsim doğrulama kısıtlarında `400` yanıtı ve `m3_m5.test.js` içinde tanımsız dizi uzunluğu (`undefined` `.length`) hatası raporlandı. | Hata Kaydedildi (v1.1) |
+| **UAT-04** | Performans ve yanıt hızı | Mekan listeleme, otomatik rota, plan düzenleme ve yeniden planlama benchmark'ları limitlerin oldukça altında tamamlandı. | Kabul Edildi |
+
+## 5.3 UAT Kabul Özeti
+* **UAT Kararı:** Temel katalog ve performans gereksinimleri doğrulanmış; tespit edilen 7 entegrasyon testi hatası, ön yüz boş-durum/oturum akışı iyileştirmeleri ve `pg` deprecations notu **v1.1** sürümünde ele alınmak üzere kayıt altına alınmıştır.

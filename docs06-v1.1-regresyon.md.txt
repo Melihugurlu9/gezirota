@@ -1,0 +1,16 @@
+# 6. v1.1 İyileştirme Planı ve Regresyon Testi Raporu — GeziRota
+
+## 6.1 v1.1 Kapsamında Ele Alınan Hata ve İyileştirme Maddeleri
+v1.0 test ve çapraz grup UAT bulgularına dayanarak v1.1 için tanımlanan iyileştirme başlıkları:
+1. **`m3_m5.test.js` Mevsim Hata Mesajı Uyumsuzluğu:** `seasonFail.body.error` içinde beklenen `01.05–31.10` ifadesi ile dönen mesajın hizalanması.
+2. **`m3_m5.test.js` Tanımsız Dizi (`undefined.length`) Hatası:** İlgili yanıtta dizi alanının boş/tanımsız gelebildiği durumlarda güvenli dizi kontrolü (`Array.isArray` / varsayılan `[]`) eklenmesi.
+3. **Gezi Oluşturma (`201` Beklentisi) ve Entegrasyon Senaryoları (`m6_m7_m8.test.js`, `phase5_security_quality.test.js`):** Test yardımcılarındaki (`createPlannedIstanbulTrip`, `createPlannedTrip`) ve gezi oluşturma uçlarındaki validasyon/veri ön koşullarının netleştirilmesi.
+4. **Oturum ve Boş Gezi Durumlarında İstemci Davranışı:** Oturum yokken korumalı uçların gereksiz tetiklenmesinin önlenmesi ve gezi boşken kullanıcıya net yönlendirme sunulması.
+5. **Veritabanı İstemci Uyarısı (`pg@9.0`):** `DeprecationWarning` üreten eşzamanlı `client.query()` çağrılarının gözden geçirilmesi.
+
+## 6.2 Regresyon Test Stratejisi
+v1.1 değişiklikleri uygulandıktan sonra regresyon doğrulaması için:
+1. `npm.cmd test` ile tüm birim ve entegrasyon testlerinin yeniden çalıştırılması (`57/57` başarı hedefi).
+2. `npm.cmd run test:coverage` ile satır, dal ve fonksiyon kapsamının korunması/artırılması.
+3. `npm.cmd run perf:test` ile `NFR-01 – NFR-03` performans eşiklerinin bozulmadığının doğrulanması.
+4. Tünel / tarayıcı üzerinden giriş, mekan seçimi ve gezi akışının uçtan uca yeniden kontrol edilmesi.

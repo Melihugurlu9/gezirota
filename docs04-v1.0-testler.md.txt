@@ -1,0 +1,42 @@
+# 2. Yazılım Gereksinimleri Spesifikasyonu (SRS) ve İnceleme Raporu
+
+## 2.1 Fonksiyonel Gereksinimler (FR)
+
+| Gereksinim ID | Modül | Gereksinim Açıklaması | Öncelik |
+| :--- | :--- | :--- | :--- |
+| **FR-01** | Kimlik Doğrulama | Sistem, geçerli kullanıcı bilgileriyle giriş yapılmasını sağlamalı ve aktif oturumu `/api/auth/me` üzerinden doğrulamalıdır. | Yüksek |
+| **FR-02** | Yetkilendirme | Oturum açmamış veya yetkisiz kullanıcıların korumalı gezi/onay uçlarına erişimi `401 Unauthorized` ile engellenmelidir. | Yüksek |
+| **FR-03** | Mekan Listeleme | Sistem, veritabanındaki mekanları adı, kategorisi, tahmini süresi, giriş ücreti ve ortalama puanıyla listelemelidir. | Yüksek |
+| **FR-04** | Mekan Filtreleme | Kullanıcı; metin araması (en az 2 karakter), kategori etiketi, ücret filtresi ve en düşük puan kriterlerine göre mekanları süzebilmelidir. | Orta |
+| **FR-05** | Gezi Yönetimi | Kullanıcı kendi gezisini oluşturabilmeli ve seçtiği mekanları gezi listesine ekleyip çıkarabilmelidir. | Yüksek |
+| **FR-06** | Akıllı Öneri | Sistem, ilgili gezi için `/api/trips/:id/suggest` uç noktası üzerinden uygun mekan önerileri döndürmelidir. | Orta |
+| **FR-07** | Rota ve Ulaşım | Seçilen mekanlar için `/api/trips/:id/route` üzerinden ulaşım ve rota hesaplaması yapılmalı; veri hazır değilse kullanıcıya bilgilendirici durum gösterilmelidir. | Yüksek |
+| **FR-08** | Gezi Onayı | Tamamlanmış gezi planı `/api/trips/:id/approve` uç noktası üzerinden doğrulanarak onaylanabilmelidir. | Yüksek |
+
+## 2.2 Fonksiyonel Olmayan Gereksinimler (NFR)
+
+| Gereksinim ID | Kategori | Gereksinim Açıklaması | Ölçüt |
+| :--- | :--- | :--- | :--- |
+| **NFR-01** | Performans | Temel API sorguları (mekan listeleme ve gezi detayları) normal yük altında hızlı yanıt vermelidir. | `< 300 ms` ortalama yanıt süresi |
+| **NFR-02** | Veri Bütünlüğü | Veritabanı geçişleri ve örnek veri yükleme (`npm run setup`) tek komutla tutarlı şekilde tekrarlanabilmelidir. | Sıfır şema hatası |
+| **NFR-03** | Güvenlik | Hassas anahtarlar (`ORS_API_KEY`, DB şifreleri) `.env` dosyasında tutulmalı ve sürüm kontrolüne dahil edilmemelidir. | `.gitignore` koruması |
+| **NFR-04** | Doğrulanabilirlik | Çekirdek iş mantığı ve API uçları otomatik testlerle doğrulanabilir olmalıdır. | `npm test` ve kapsam raporu |
+
+## 2.3 SRS İnceleme (Review) Kaydı
+
+* **İnceleme Kapsamı:** FR-01 – FR-08 ve NFR-01 – NFR-04 maddelerinin teknik tutarlılığı, hata durumları ve ön yüz / arka uç sözleşmeleri.
+* **Tespit Edilen Bulgular ve Alınan Kararlar:**
+  1. **Bulgu 1 (Eksik Parametre / Boş Gezi Durumu):** Mekan seçilmemiş bir gezi için `/route`, `/suggest` veya `/approve` istekleri çağrıldığında arka uç `400 Bad Request` döndürmektedir. Ön yüzde bu durumun kullanıcıya anlaşılır biçimde gösterilmesi ve validasyon mesajlarının netleştirilmesi kararlaştırıldı.
+  2. **Bulgu 2 (Oturum Kontrolü):** Oturum açılmadan erişilen korumalı sayfalarda `/api/auth/me` çağrısının `401` dönmesi beklenen davranıştır; ön yüz yönlendirmesinin giriş ekranına temiz geçiş yapması doğrulandı.
+  3. **Bulgu 3 (Harici API Bağımlılığı):** Ulaşım verisi hesaplanırken OpenRouteService (`ORS_API_KEY`) erişimi veya bekleme durumlarında arayüzün kilitlenmemesi için bekleme durumu ("Ulaşım verisi bekleniyor") tanımlandı.
+* **İnceleme Sonucu:** SRS belgesi belirtilen düzeltme notlarıyla birlikte onaylanmıştır.## 4.5 Performans Ölçüm Sonuçları (`npm.cmd run perf:test` — NFR-01 – NFR-03)
+`gezirota_test` veritabanı üzerinde yapılan `perf/run-perf-benchmark.js` koşumunda tüm senaryolar tanımlı süre sınırları içinde tamamlanmıştır:
+
+| Senaryo | Adet | Min (ms) | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) | Limit (ms) | Durum |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **FR-07 Mekan Listeleme (20 eş zamanlı)** | 100 | 11,1 | 15,8 | 98,6 | 164,9 | 201,6 | 2000 | `true` |
+| **FR-15 Otomatik Rota (20 eş zamanlı)** | 40 | 71,0 | 97,6 | 103,5 | 108,5 | 108,5 | 3000 | `true` |
+| **FR-17 Plan Düzenleme (1 kullanıcı, 35x)** | 35 | 9,9 | 11,3 | 13,8 | 15,5 | 15,5 | 2000 | `true` |
+| **FR-33 Yeniden Planlama (1 kullanıcı, 35x)** | 35 | 8,6 | 9,6 | 11,2 | 11,9 | 11,9 | 2000 | `true` |
+
+* **Teknik Not:** Koşum sırasında `pg` sürücüsünden `client.query()` çağrısına ilişkin `DeprecationWarning` (`pg@9.0` uyumluluk notu) loglanmıştır; v1.1 iyileştirmeleri kapsamında not alınmıştır.

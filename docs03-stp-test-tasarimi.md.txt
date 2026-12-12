@@ -1,0 +1,28 @@
+# 3. Yazılım Test Planı (STP) ve Test Tasarımı — GeziRota
+
+## 3.1 Test Kapsamı ve Stratejisi
+GeziRota sistemi için test yaklaşımı dört temel katmana ayrılmıştır:
+* **Ortak İş Kuralları Birim Testleri (`@gezirota/shared`):** Tarih/saat sınır değerleri (BR-01, BR-02, BR-13), zamanlama ve öğle molası kuralları (BR-11, RR-06, RR-22), ulaşım süresi ve park payı formülleri (BR-08, BR-09, BR-10), bütçe/karar tablosu (BR-12, FR-30), girdi doğrulama, yetki matrisi ve güvenlik taramaları.
+* **Sunucu Birim Testleri (`@gezirota/server` unit):** Sistem saati simülasyonu (NFR-17) ve oturum token üretimi / SHA-256 özeti.
+* **Sunucu Entegrasyon Testleri (`@gezirota/server` integration):** PostgreSQL veritabanı ile birlikte M1–M8 modüllerinin API uçları, oturum/kilit/yetki kuralları, ORS erişim/geri düşme davranışları ve güvenlik başlıkları.
+* **Performans ve Kapsam Ölçümü:** Test kapsam raporu (`npm run test:coverage`) ve performans koşumları (`npm run perf:test`).
+
+## 3.2 Test Ortamı ve Koşum Kuralları
+* **Çalışma Dizini:** `C:\Projects\gezirota`
+* **Temel Komutlar:**
+  * `npm.cmd test` (ortak birim + sunucu birim + sunucu entegrasyon testleri)
+  * `npm.cmd run test:coverage` (satır, dal ve fonksiyon kapsam raporu)
+  * `npm.cmd run perf:test` (performans testi)
+* **Eşzamanlılık:** Entegrasyon testlerinde veritabanı çakışmalarını önlemek amacıyla `--test-concurrency=1` uygulanmaktadır.
+
+## 3.3 Temel Test Senaryoları (Test Cases)
+
+| Senaryo ID | Modül / Kural | Test Hedefi | Girdi / Ön Koşul | Beklenen Sonuç |
+| :--- | :--- | :--- | :--- | :--- |
+| **TC-01** | M5 / BR-12, FR-30 | Bütçe ve karar tablosu doğrulaması | 300 TL tam bilet senaryoları, eşitlik ve +0,01 TL aşım | 8 kural doğru uygulanır; eşitlikte uyarı yok, +0,01 TL aşımda uyarı var; üyeye diğer paylar gizli |
+| **TC-02** | M3 / BR-01, BR-02 | Gezi gün ve saat sınır değerleri | 1-7 gün, dün/bugün/+180/+181 gün, 4-14 saat ve 23:45 bitiş | Sınır içi değerler kabul, sınır dışı değerler reddedilir |
+| **TC-03** | M3 / BR-11, FR-15 | Gün zamanlama, öğle molası ve otomatik rota | Ek B.1 senaryosu, 12:00 bitiş/geçiş, deterministik rota | Doluluk %62, öğle molası 12:38-13:38 ve deterministik rota üretilir |
+| **TC-04** | M4 / BR-08–BR-10 | Ulaşım süresi, uzun yürüyüş ve araç park payı | 29/30/31 dk yürüyüş, 10,2 km toplu taşıma, araç geçişi | 31 dk uzun yürüyüş `true`, toplu taşıma 51 dk, araç geçişinde +10 dk park payı eklenir |
+| **TC-05** | M1 / FR-01–FR-06 | Kayıt, giriş, 5 hatalı şifrede 15 dk kilit ve yetki matrisi | Geçerli/geçersiz kimlik bilgileri, yetkisiz/IDOR istekleri | Oturum/kilit kuralları işler; yetkisiz/IDOR erişimlerde 401/403 döner |
+| **TC-06** | M2 / FR-07–FR-11 | Seed idempotansı, filtreleme, mekan ekleme/silme | 5 şehir / 75 mekan seed verisi, kategori/puan/ücret filtreleri | Seed tekrarlanabilir çalışır; filtreler ve silme/bildirim kuralları işler |
+| **TC-07** | M3, M6–M8 / NFR-05 | Gezi yaşam döngüsü, takip, grup/harita, özet ve güvenlik | Planlı gezi oluşturma, rota/onay, takip, SQLi/XSS yükleri | Gezi akışı ve güvenlik kontrolleri hatasız tamamlanır |
