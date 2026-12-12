@@ -1,0 +1,24 @@
+{
+  "name": "@gezirota/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ön yüz ve sunucunun ortak kullandığı yapılandırma, biçimlendirme ve doğrulama modülleri",
+  "type": "module",
+  "exports": {
+    "./businessRules": "./src/businessRules.js",
+    "./locale": "./src/locale.js",
+    "./rounding": "./src/rounding.js",
+    "./validation": "./src/validation.js",
+    "./messages": "./src/messages.js",
+    "./permissions": "./src/permissions.js",
+    "./notificationTypes": "./src/notificationTypes.js",
+    "./venueValidation": "./src/venueValidation.js",
+    "./budgetCalculator": "./src/budgetCalculator.js",
+    "./tripValidation": "./src/tripValidation.js",
+    "./routePlanner": "./src/routePlanner.js",
+    "./trackingAndSocial": "./src/trackingAndSocial.js"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  }
+}

@@ -1,0 +1,20 @@
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+dist/
+coverage/
+*.log
+
+# Gizli bilgiler (C2 / NFR-07) – .env ASLA depoya eklenmez
+.env
+.env.*
+!.env.example
+
+# Yerel veritabanı kümeleri / geçici dosyalar
+.pgdata/
+tmp/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

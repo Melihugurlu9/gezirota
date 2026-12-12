@@ -1,0 +1,32 @@
+{
+  "name": "gezirota",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GeziRota – Gezi Planlama Sistemi (SRS v1.1)",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c blue,green \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev --workspace server",
+    "dev:client": "npm run dev --workspace client",
+    "build": "npm run build --workspace client",
+    "start": "npm run start --workspace server",
+    "db:migrate": "npm run db:migrate --workspace server",
+    "db:seed": "npm run db:seed --workspace server",
+    "setup": "npm run setup --workspace server",
+    "test": "npm run test --workspace shared && npm run test --workspace server",
+    "test:unit": "npm run test --workspace shared && npm run test:unit --workspace server",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=\"**/tests/**\" --test-coverage-exclude=\"**/node_modules/**\" --test-concurrency=1 \"shared/tests/**/*.test.js\" \"server/tests/unit/**/*.test.js\" \"server/tests/integration/**/*.test.js\"",
+    "perf:test": "node perf/run-perf-benchmark.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
